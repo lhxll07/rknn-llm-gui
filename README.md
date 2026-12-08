@@ -6,7 +6,7 @@ RK3588、RK3576 这类开发板使用官方 **RKLLM Runtime** 推理时，需要
 
 整个转换过程都在你自己的电脑上完成，**模型文件不会被上传到任何服务器**。
 
-> 网页工作台的转换引擎基于官方 [rknn-llm](https://github.com/airockchip/rknn-llm) 项目（v1.3.1）。仓库另提供独立转换器与开放 NPU 后端的实验代码，当前尚未接入网页界面，支持范围见下文。
+> 网页工作台的转换引擎基于官方 [rknn-llm](https://github.com/airockchip/rknn-llm) 项目（v1.3.1）。本仓库仅维护官方转换流程、环境管理和网页界面。
 
 ## 它能做什么
 
@@ -25,42 +25,48 @@ RK3588、RK3576 这类开发板使用官方 **RKLLM Runtime** 推理时，需要
 
 ### 支持的系统
 
-| 系统 | 网页工作台 | 独立转换器（实验） |
-| --- | --- | --- |
-| Linux x86_64（Ubuntu / Arch 等） | ✅ 推荐，使用官方 Toolkit | 已验证有限模型配置 |
-| Windows + WSL2 | ✅ 支持，通过 PowerShell 安装 | 可在 WSL2 的 Linux 环境中使用 |
-| ARM64 Linux 主机 | 尚不支持官方转换流程 | 已在 RK3588 ARM64 Linux 上验证；其他 ARM64 主机尚未单独验证 |
-| 原生 Windows（无需 WSL2） | 尚不支持 | 尚未适配验证，不能视为已支持 |
+| 系统 | 网页工作台 |
+| --- | --- |
+| Linux x86_64（Ubuntu / Arch 等） | ✅ 推荐，使用官方 Toolkit |
+| Windows + WSL2 | ✅ 支持，通过 PowerShell 安装 |
+| ARM64 Linux 主机 | 尚不支持官方转换流程 |
+| 原生 Windows（无需 WSL2） | 尚不支持 |
 
-## 独立转换与 NPU 研究
+## 仓库边界
 
-以下为截至 **2026-10-07** 的实验进展，可通过命令行使用。
+本仓库保留官方 RKLLM / RKNN 转换工具、环境安装与管理、网页 GUI 及官方运行示例。
 
-### 独立 RKLLM 转换器
+GGUF 推理、RK3588 底层性能研究和独立 NPU 后端开发已拆到独立项目 **rk3588-llm**。两者不互相依赖；安装和使用网页工作台无需下载该研究项目。
 
-[native_converter](native_converter/README.md) 使用 Python + NumPy 自行读取 Safetensors、变换权重并写入 `.rkllm`。当前支持有限 Llama 配置，以及指定 **Qwen3.5-0.8B 的语言部分**，输出为 **RK3588 单核 FP16**。
+旧的独立 RKLLM 转换实验、后端适配工具及研究报告已从本仓库移除。本工作台不提供 GGUF 直接推理入口，也不维护自研 NPU 后端。
 
-使用时先从配置匹配的官方参考文件提取 `.rkplan`，再用计划转换相同结构、相同分词器的新权重。计划保留元数据与 NPU 程序，不包含参考模型权重；转换主机无需安装或运行官方 Toolkit，也无需带有 NPU。首次取得参考文件仍依赖官方编译产物，生成的 `.rkllm` 仍由官方 Runtime 推理。
+## 文档导航
 
-- 两种 Llama 小模型配置、四组 BPE 权重的独立输出与官方 1.3.1 逐字节一致；单层和双层随机小模型已通过 ARM64 转换及板端推理对照。
-- Qwen3.5-0.8B 语言部分已完成 ARM64 转换、RK3588 NPU 加载和推理验证。该路径包含预分词标记修正及少量 FP32 舍入差异，完整文件不与官方参考逐字节一致，也尚未做完整质量评测。
-- 尚未实现新模型结构的独立 NPU 编译、W8A8/W4A16 量化、RK3576、多核或完整多模态转换。
+| 文档 | 内容 |
+| --- | --- |
+| 本页 | 安装、转换、常见问题与卸载 |
+| [手动运行与开发](gui/README.md) | 双环境配置、GUI 模块职责与开发验证 |
+| [SDK 文档与部署示例](doc/README.md) | 官方中英文手册、文本与多模态板端示例 |
+| [上游更新记录](CHANGELOG.md) | 随仓库保留的官方 RKLLM SDK 更新记录 |
+| [上游性能参考](benchmark.md) | 官方 RKLLM Runtime 数据，不是本工作台或独立 GGUF 后端的实测 |
 
-安装与命令见 [转换器说明](native_converter/README.md)。研究记录见 [逆向报告](doc/NATIVE_CONVERTER_REVERSE_ENGINEERING.md)、[Llama 真机验证](doc/NATIVE_CONVERTER_BOARD_VALIDATION.md) 和 [Qwen3.5 验证](doc/NATIVE_CONVERTER_QWEN35_VALIDATION.md)。参考模型和计划属于本地研究材料，未随仓库分发，需要自行准备匹配文件。
+## 仓库结构
 
-### 开放 NPU 矩阵后端
+```text
+gui/              网页界面、转换任务调度与环境检查
+installer/        Linux / WSL2 安装、双环境配置与卸载
+tools/            模型下载辅助工具
+tests/            GUI 与仓库边界回归
+doc/              官方 SDK 手册与文档导航
+examples/         随 SDK 保留的官方导出和部署示例
+rkllm-toolkit/    官方模型转换 Toolkit
+rkllm-runtime/    官方板端 Runtime
+rknpu-driver/     官方驱动资料
+scripts/          官方板端性能观测与频率设置脚本
+promo/            工作台演示素材与宣传页
+```
 
-[native_npu](native_npu/README.md) 基于开源 [iwagumi](https://github.com/fukumori/iwagumi)（Apache-2.0），按矩阵形状生成寄存器命令，通过 RKNPU 内核驱动直接提交 RK3588 NPU。指令编码与驱动通信由 iwagumi 提供，这条路径无需官方 Toolkit、RKLLM/RKNN 用户态 Runtime 或官方参考程序。
-
-在 RK3588、内核 6.1.115 / RKNPU 0.9.8 上，Qwen3.5 真实权重投影与随机小矩阵共 **11 组数值对照全部通过、17 次实际 NPU 提交成功**，包含单 token 对应的矩阵运算。最大绝对误差约 `2.38e-7`，对照使用相同 FP16 操作数的 CPU FP32 累加结果。
-
-当前只完成基础矩阵后端，尚未运行完整语言模型，也不能生成新的完整 RKLLM 程序。每次调用仍重新上传权重，没有常驻权重缓存或整模型加速结论；板端仍需要 RKNPU 内核驱动。构建步骤见 [后端说明](native_npu/README.md)，证据与限制见 [NPU 阶段报告](doc/NATIVE_NPU_COMPILER_RESEARCH.md)。
-
-另提供仅依赖 Python 标准库的 [NPU 程序解析工具](tools/inspect_npu_program.py) 和恢复的 [FlatBuffers schema](native_converter/rkllm_program.fbs)，可分析程序中的张量、任务、地址重定位及寄存器命令。
-
-### ARM／原生 Windows 转换的当前边界
-
-现阶段的跨平台转换方案是 **独立权重转换 + 匹配的参考程序**。ARM64 已有实机验证；原生 Windows 适配与验证、网页集成仍待完成。若要转换全新模型结构并完全摆脱官方参考程序，还需要实现完整 NPU 程序生成。转换主机可以用 CPU 完成这项工作，无需重写完整板端推理运行时。
+SDK、驱动及板端脚本作为官方配套资料保留，安装器不会自动执行板端调频脚本。模型、转换结果、实验产物和私密环境配置不应提交到 Git。
 
 ## 安装教程
 
@@ -248,13 +254,23 @@ Windows：
 
 ## 进阶：手动运行
 
-通常不需要手动操作，安装器会自动管理环境。想自己管理环境时，需要准备两个独立的 Python 3.10 环境，具体步骤见 [gui/README.md](gui/README.md)。
+通常不需要手动操作，安装器会自动管理环境。想自己管理环境时，需要准备两个独立的 Python 3.10 环境，具体步骤见 [手动运行与开发](gui/README.md)。
+
+## 开发验证
+
+在仓库根目录运行标准库测试，无需安装官方 Toolkit 或下载模型：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+这些回归检查覆盖界面配置、任务管理、环境选择和仓库边界，不代替实际模型转换或板端部署验证。
 
 ## 相关资源
 
 - 官方 [rknn-llm](https://github.com/airockchip/rknn-llm) 项目
 - 官方 [RKNN Toolkit2](https://github.com/airockchip/rknn-toolkit2) 项目
 - 上游 RKLLM SDK 更新记录：[CHANGELOG.md](CHANGELOG.md)
-- 性能测试数据：[benchmark.md](benchmark.md)
+- 官方 RKLLM Runtime 性能参考：[benchmark.md](benchmark.md)
 
 本项目遵循仓库原有许可证，详见 [LICENSE](LICENSE)。

@@ -66,6 +66,12 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "校准数据"):
             server.make_config(data)
 
+    def test_output_cannot_be_inside_visual_temporary_directory(self):
+        data = self.base_config()
+        data["output_path"] = str(self.runs / "visual-tmp" / "model.rkllm")
+        with self.assertRaisesRegex(ValueError, "临时目录"):
+            server.make_config(data)
+
     def test_output_symlink_is_rejected(self):
         data = self.base_config()
         target = self.root / "actual-output.rkllm"
@@ -169,6 +175,22 @@ class JobOutputTests(unittest.TestCase):
             self.assertEqual(snapshot["status_code"], "failed")
             self.assertIn("未生成", snapshot["log"])
 
+    def test_empty_output_does_not_count_as_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "model.rkllm"
+            output.write_bytes(b"")
+            config = {"conversion_mode": "text", "output_path": str(output)}
+            process = type("Process", (), {"stdout": io.StringIO(), "wait": lambda self: 0})()
+            old_job = server._job
+            server._job = self.make_job(config, process)
+            try:
+                server.read_job_output(process)
+                snapshot = server.job_snapshot()
+            finally:
+                server._job = old_job
+            self.assertEqual(snapshot["status_code"], "failed")
+            self.assertIn("未生成", snapshot["log"])
+
     def test_stopped_job_is_not_reported_as_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             config = {"conversion_mode": "text", "output_path": str(Path(directory) / "model.rkllm")}
@@ -237,7 +259,7 @@ class RequestAndCleanupTests(unittest.TestCase):
     def test_cleanup_keeps_recent_run_metadata_and_visual_workspaces(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            visual = root / "visual"
+            visual = root / "visual-tmp"
             visual.mkdir()
             configs = [root / f"{index}.json" for index in range(12)]
             workspaces = [visual / f"{index}" for index in range(5)]
@@ -245,8 +267,10 @@ class RequestAndCleanupTests(unittest.TestCase):
                 path.write_text("{}", encoding="utf-8")
             for path in workspaces:
                 path.mkdir()
-            outputs = root / "outputs"
-            outputs.mkdir()
+            outputs = root / "visual" / "outputs"
+            outputs.mkdir(parents=True)
+            output = outputs / "model.rkllm"
+            output.write_bytes(b"model")
             old_runs = server.RUNS_DIR
             server.RUNS_DIR = root
             try:
@@ -256,6 +280,7 @@ class RequestAndCleanupTests(unittest.TestCase):
             self.assertEqual(len(list(root.glob("*.json"))), 10)
             self.assertEqual(len(list(visual.iterdir())), 3)
             self.assertTrue(outputs.exists())
+            self.assertEqual(output.read_bytes(), b"model")
 
 
 class RuntimeTests(unittest.TestCase):
@@ -287,6 +312,15 @@ class RuntimeTests(unittest.TestCase):
 
 
 class WorkerTests(unittest.TestCase):
+    def test_empty_output_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output = Path(temp_dir) / "model.rkllm"
+            output.write_bytes(b"")
+            with self.assertRaisesRegex(FileNotFoundError, "为空"):
+                worker._verify_outputs(
+                    {"conversion_mode": "text", "output_path": str(output)}
+                )
+
     def test_visual_workspace_cleaned_up_on_failure(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             runs_dir = Path(temp_dir) / "runs"

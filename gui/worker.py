@@ -36,10 +36,19 @@ def _required_outputs(config: dict) -> list[Path]:
     return paths
 
 
+def _is_ready_output(path: Path) -> bool:
+    try:
+        return path.is_file() and not path.is_symlink() and path.stat().st_size > 0
+    except OSError:
+        return False
+
+
 def _verify_outputs(config: dict) -> None:
-    missing = [str(path) for path in _required_outputs(config) if not path.is_file()]
+    missing = [
+        str(path) for path in _required_outputs(config) if not _is_ready_output(path)
+    ]
     if missing:
-        raise FileNotFoundError("以下输出文件没有生成：" + "、".join(missing))
+        raise FileNotFoundError("以下输出文件没有生成或为空：" + "、".join(missing))
 
 
 def _run_command(command: list[str], cwd: Path) -> None:
@@ -125,7 +134,7 @@ def _run_text(config: dict) -> None:
 
 def _prepare_visual_workspace() -> Path:
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    work_dir = RUNS_DIR / "visual" / stamp
+    work_dir = RUNS_DIR / "visual-tmp" / stamp
     data_dir = work_dir / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(VISION_DEMO_DIR / "data/datasets.json", data_dir / "datasets.json")

@@ -3,137 +3,634 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <title>RKLLM 工作台</title>
+  <meta name="theme-color" content="#f5f3fa">
+  <meta name="description" content="RKLLM 模型工坊，在本机为瑞芯微 NPU 准备你的大模型。">
+  <title>模型工坊 · RKLLM 工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%238e78c8'/%3E%3Cpath d='m20 8 12 7-12 7-12-7Zm-12 7v13l12 7 12-7V15M20 22v13' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#settings-form">跳到转换设置</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true"><defs>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z M3 8v9l9 5 9-5V8 M12 13v9 M7.5 5.5l9 5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14 m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 2v4 m6-4v4 M9 18v4 m6-4v4 M2 9h4 m-4 6h4 M18 9h4 m-4 6h4"/><rect x="10" y="10" width="4" height="4" rx="1"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 4h14v16H5Z M8 8h8 m-8 4h8 m-8 4h5"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3 m-4 5v2"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14 M16 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+</defs></svg>
   <div class="app-shell">
-    <header class="app-header">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">R</div>
-        <div>
-          <h1>RKLLM 工作台</h1>
-          <p id="platform-caption">本地模型转换</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span class="privacy-note">本机处理</span>
-        <button class="button button-quiet" id="check-environment" type="button">检查环境</button>
-      </div>
+    <header class="app-header" id="top">
+      <a class="brand" href="#top" aria-label="模型工坊首页">
+        <span class="brand-mark"><svg class="icon " aria-hidden="true"><use href="#i-cube"/></svg></span>
+        <span class="brand-words"><strong>模型工坊<span class="brand-period">.</span></strong><small>RKLLM WORKBENCH</small></span>
+      </a>
+      <nav class="header-nav" aria-label="页面导航"><a class="nav-active" href="#workbench">转换工作台</a><a href="#console">运行日志</a></nav>
+      <div class="header-actions"><span class="local-badge"><span></span>本机运行</span><button class="button button-quiet" id="check-environment" type="button"><svg class="icon " aria-hidden="true"><use href="#i-chip"/></svg><span>检查环境</span></button></div>
     </header>
 
-    <main class="workspace">
-      <form class="settings-panel" id="settings-form">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">转换任务</p>
-            <h2>准备模型</h2>
-          </div>
-          <span class="step-count">3 步完成</span>
-        </div>
+    <main>
+      <section class="page-intro" aria-labelledby="page-title">
+        <div><p class="eyebrow"><span class="tiny-star">✳</span> SMALL CHIP, BIG POSSIBILITIES</p><h1 id="page-title">大模型，<span>小小世界。</span></h1><p class="intro-copy">从你的电脑出发，让模型在瑞芯微 NPU 上生长。</p></div>
+        <div class="intro-aside"><span class="edition">THE LOCAL MODEL WORKSHOP</span><span class="intro-handwriting">A little magic, all local.</span><span class="intro-line"></span></div>
+      </section>
 
-        <section class="form-step">
-          <div class="step-label">
-            <span>01</span>
-            <div><strong>选择模型</strong><small>填写本地 Hugging Face 模型目录</small></div>
-          </div>
-          <label class="field">
-            <span>模型目录</span>
-            <div class="input-action">
-              <input id="model-path" name="model_path" placeholder="/home/user/models/your-model" required>
-              <button class="browse-button" id="select-model-folder" type="button">选择</button>
+      <div class="workspace" id="workbench">
+        <form class="settings-panel panel" id="settings-form">
+          <div class="panel-heading"><div><p class="section-kicker">MAKE SOMETHING SMALL</p><h2>准备你的模型</h2></div><span class="number-stamp">01—03</span></div>
+          <fieldset class="mode-switch" id="conversion-mode"><legend class="sr-only">转换类型</legend>
+            <label class="mode-option"><input type="radio" name="conversion_mode" value="文本模型" checked><span class="mode-icon"><svg class="icon " aria-hidden="true"><use href="#i-text"/></svg></span><span><strong>文本模型</strong><small>让语言轻装出发</small></span><span class="mode-check"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+            <label class="mode-option"><input type="radio" name="conversion_mode" value="视觉模型"><span class="mode-icon"><svg class="icon " aria-hidden="true"><use href="#i-image"/></svg></span><span><strong>视觉模型</strong><small>带上看世界的眼睛</small></span><span class="mode-check"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+          </fieldset>
+
+          <section class="form-step"><div class="step-label"><span>01</span><h3>模型从哪里来</h3><span class="step-note">SOURCE</span></div>
+            <label class="field" for="model-path">模型目录</label><div class="input-action"><input id="model-path" name="model_path" placeholder="选择本地模型文件夹" required autocomplete="off" spellcheck="false"><button class="browse-button" id="select-model-folder" type="button" aria-label="选择模型目录" title="选择模型目录"><svg class="icon " aria-hidden="true"><use href="#i-folder"/></svg></button></div><p class="field-help">完整的本地模型目录，文件始终留在你的电脑里。</p>
+          </section>
+
+          <section class="form-step"><div class="step-label"><span>02</span><h3>选一座芯片小岛</h3><span class="step-note">DESTINATION</span></div>
+            <div class="field-grid two-columns"><label class="field"><span>目标平台</span><select id="platform" aria-label="目标平台"></select></label><label class="field"><span>量化方式</span><select id="quantization" aria-label="量化方式"></select></label></div>
+            <div class="preset-summary"><svg class="icon " aria-hidden="true"><use href="#i-spark"/></svg><span id="preset-summary"></span></div>
+            <div class="vision-fields" id="vision-fields" hidden><label class="field"><span>视觉模型类型</span><select id="vision-model"></select></label>
+              <div class="field-grid three-columns"><label class="field"><span>图像批次</span><input id="vision-batch" type="number" min="1" step="1" value="1"></label><label class="field"><span>图像高度</span><input id="vision-height" type="number" min="1" step="1" value="448"></label><label class="field"><span>图像宽度</span><input id="vision-width" type="number" min="1" step="1" value="448"></label></div>
+              <label class="field"><span>视觉 ONNX 输出</span><input id="vision-onnx" value="gui/runs/vision/model_vision.onnx" spellcheck="false"></label><label class="field"><span>视觉 RKNN 输出</span><input id="vision-rknn" value="gui/runs/vision/model_vision.rknn" spellcheck="false"></label>
             </div>
-          </label>
-          <p class="field-help">可以直接输入路径，或先在文件管理器中复制模型目录。</p>
-        </section>
+          </section>
 
-        <section class="form-step">
-          <div class="step-label">
-            <span>02</span>
-            <div><strong>确认方案</strong><small>预设会自动配置 NPU 参数</small></div>
-          </div>
-          <div class="field-grid two-columns">
-            <label class="field"><span>转换类型</span><select id="conversion-mode"><option>文本模型</option><option>视觉模型</option></select></label>
-            <label class="field"><span>目标平台</span><select id="platform"></select></label>
-          </div>
-          <div class="field-grid two-columns">
-            <label class="field"><span>量化方式</span><select id="quantization"></select></label>
-            <label class="field"><span>最大上下文长度</span><input id="max-context" type="number" min="32" step="32" value="4096"></label>
-          </div>
-          <div class="preset-summary" id="preset-summary"></div>
-          <p class="field-help">优化等级 0 对应官方性能基准推荐；W4A16 方案会自动使用等级 0。</p>
-          <label class="field text-only-field" id="calibration-field"><span>校准数据 JSON</span><input id="calibration-path" value="examples/rkllm_api_demo/export/data_quant.json"></label>
+          <section class="form-step"><div class="step-label"><span>03</span><h3>安排一个新住址</h3><span class="step-note">OUTPUT</span></div>
+            <label class="field" for="output-path">RKLLM 输出文件</label><div class="input-action"><input id="output-path" value="gui/runs/model.rkllm" required spellcheck="false"><button class="browse-button" id="select-output-folder" type="button" aria-label="选择输出目录" title="选择输出目录"><svg class="icon " aria-hidden="true"><use href="#i-folder"/></svg></button></div>
+          </section>
 
-          <div class="vision-fields" id="vision-fields" hidden>
-            <div class="subsection-title">视觉模型参数</div>
-            <label class="field"><span>模型类型</span><select id="vision-model"></select></label>
-            <div class="field-grid three-columns">
-              <label class="field"><span>图像批次</span><input id="vision-batch" type="number" min="1" step="1" value="1"></label>
-              <label class="field"><span>图像高度</span><input id="vision-height" type="number" min="1" step="1" value="448"></label>
-              <label class="field"><span>图像宽度</span><input id="vision-width" type="number" min="1" step="1" value="448"></label>
-            </div>
-            <div class="field-grid two-columns">
-              <label class="field"><span>ONNX 输出</span><input id="vision-onnx" value="gui/runs/vision/model_vision.onnx"></label>
-              <label class="field"><span>RKNN 输出</span><input id="vision-rknn" value="gui/runs/vision/model_vision.rknn"></label>
-            </div>
-          </div>
-        </section>
+          <details class="advanced"><summary><span>更多设置</span><small>上下文 · 设备 · 校准数据</small><svg class="icon " aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="advanced-content"><div class="field-grid three-columns"><label class="field"><span>最大上下文</span><input id="max-context" type="number" min="32" max="16384" step="32" value="4096"></label><label class="field"><span>运行设备</span><select id="device"><option value="cuda">CUDA</option><option value="cpu">CPU</option></select></label><label class="field"><span>权重类型</span><select id="dtype"><option>float32</option><option>float16</option><option>bfloat16</option></select></label></div><label class="field" id="calibration-field"><span>校准数据 JSON</span><input id="calibration-path" value="examples/rkllm_api_demo/export/data_quant.json" spellcheck="false"></label><p class="field-help">W4A16 自动使用优化等级 0；设备和权重类型用于本机转换。</p></div></details>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <div class="form-actions"><button class="button button-primary" id="start-conversion" type="submit"><span>开始转换</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="button button-stop" id="stop-conversion" type="button" disabled><svg class="icon " aria-hidden="true"><use href="#i-stop"/></svg><span>停止</span></button></div>
+          <p class="privacy-note"><svg class="icon " aria-hidden="true"><use href="#i-lock"/></svg><span>本机处理，让你的模型安心待在本地。</span></p>
+        </form>
 
-        <section class="form-step">
-          <div class="step-label">
-            <span>03</span>
-            <div><strong>设置输出</strong><small>转换完成后得到 RKLLM 文件</small></div>
-          </div>
-          <label class="field">
-            <span>RKLLM 输出文件</span>
-            <div class="input-action">
-              <input id="output-path" value="gui/runs/model.rkllm" required>
-              <button class="browse-button" id="select-output-folder" type="button">选择目录</button>
-            </div>
-          </label>
-          <details class="advanced">
-            <summary>高级设置</summary>
-            <div class="field-grid two-columns advanced-content">
-              <label class="field"><span>运行设备</span><select id="device"><option value="cuda">CUDA</option><option value="cpu">CPU</option></select></label>
-              <label class="field"><span>权重类型</span><select id="dtype"><option>float32</option><option>float16</option><option>bfloat16</option></select></label>
-            </div>
-          </details>
-        </section>
+        <div class="activity-column">
+          <figure class="city-panel panel" id="city-scene" data-status="idle">
+            <figcaption class="city-heading"><div><p class="section-kicker">A TINY WORLD FOR YOUR MODEL</p><h2 id="scene-title">每个大模型，都有一个小小目的地。</h2></div><button class="animation-toggle" id="toggle-animation" type="button" aria-label="暂停场景动画" aria-pressed="false" title="暂停场景动画"><svg class="icon " aria-hidden="true"><use href="#i-pause"/></svg></button></figcaption>
+            <div class="city-canvas"><span class="scene-coordinate coordinate-left">ISOMETRIC / 2.5D</span><span class="scene-coordinate coordinate-right">LOCAL FIRST</span><svg xmlns="http://www.w3.org/2000/svg" class="city-art" id="city-art" viewBox="110 35 680 455" role="img" aria-labelledby="city-art-title city-art-description">
+  <title id="city-art-title">一座属于模型的微缩工坊</title>
+  <desc id="city-art-description">奶油白与浅紫色积木组成的等轴微缩城市：模型仓库、薄荷绿发光的 NPU 圆塔和产物驿站通过数据小路相连。小树、风车与太阳能板点缀其间。</desc>
+  <defs>
+    <linearGradient id="roof-cream" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffefa"/>
+      <stop offset="1" stop-color="#eee8f6"/>
+    </linearGradient>
+    <linearGradient id="face-light" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f0ebf7"/>
+      <stop offset="1" stop-color="#ddd5eb"/>
+    </linearGradient>
+    <linearGradient id="face-lilac" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#d8cde9"/>
+      <stop offset="1" stop-color="#c5b6df"/>
+    </linearGradient>
+    <linearGradient id="island-edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#d9cef0"/>
+      <stop offset=".45" stop-color="#c7b7e8"/>
+      <stop offset="1" stop-color="#ae96d8"/>
+    </linearGradient>
+    <linearGradient id="tile-light" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fffdfd"/>
+      <stop offset="1" stop-color="#ede7f6"/>
+    </linearGradient>
+    <linearGradient id="tower-side" x1="0" x2="1">
+      <stop stop-color="#8068bb"/>
+      <stop offset=".27" stop-color="#a38bd8"/>
+      <stop offset=".48" stop-color="#ad96df"/>
+      <stop offset="1" stop-color="#7962b1"/>
+    </linearGradient>
+    <linearGradient id="mint-side" x1="0" x2="1">
+      <stop stop-color="#8bcbb9"/>
+      <stop offset=".35" stop-color="#d6fbea"/>
+      <stop offset=".65" stop-color="#afe8d3"/>
+      <stop offset="1" stop-color="#78b7a7"/>
+    </linearGradient>
+    <linearGradient id="output-side" x1="0" x2="1">
+      <stop stop-color="#e6dfec"/>
+      <stop offset=".35" stop-color="#fefbf6"/>
+      <stop offset=".6" stop-color="#eee7f2"/>
+      <stop offset="1" stop-color="#ccc0e1"/>
+    </linearGradient>
+    <radialGradient id="mint-glow">
+      <stop stop-color="#adffe3" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#a5eddb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tree-green" cx=".32" cy=".25" r=".8">
+      <stop stop-color="#cdf3d9"/>
+      <stop offset=".6" stop-color="#9bdfbb"/>
+      <stop offset="1" stop-color="#79bfa6"/>
+    </radialGradient>
+    <filter id="building-shadow" x="-60%" y="-40%" width="220%" height="200%">
+      <feDropShadow dx="3" dy="7" stdDeviation="4" flood-color="#9b84af" flood-opacity=".15"/>
+    </filter>
+    <filter id="island-shadow" x="-30%" y="-30%" width="160%" height="200%">
+      <feDropShadow dx="0" dy="19" stdDeviation="17" flood-color="#9a83b9" flood-opacity=".22"/>
+    </filter>
+    <filter id="energy-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <g id="little-tree">
+      <ellipse cy="3" rx="13" ry="5.5" fill="#a18db3" opacity=".15"/>
+      <path d="M0,1 V-17" stroke="#b1b4a4" stroke-width="3" stroke-linecap="round"/>
+      <circle cy="-22" r="12" fill="url(#tree-green)"/>
+      <circle cx="-6" cy="-15" r="8" fill="#afe6c6"/>
+      <circle cx="6" cy="-17" r="8" fill="url(#tree-green)"/>
+    </g>
+    <g id="pine-tree">
+      <ellipse cy="3" rx="10" ry="4.5" fill="#a18db3" opacity=".14"/>
+      <path d="M0,2 V-16" stroke="#b3b0a7" stroke-width="3" stroke-linecap="round"/>
+      <path d="M0,-37 Q-18,-14 -9,-9 Q0,-3 10,-10 Q17,-15 0,-37Z" fill="#97d6b9"/>
+      <path d="M0,-37 Q-15,-14 -8,-10 Q-3,-6 0,-8Z" fill="#c8efd5"/>
+    </g>
+    <g id="solar-panel">
+      <path d="M-10,4v4 M12,1v5" stroke="#d2c9df" stroke-width="2"/>
+      <path d="M-16,0 2,9 21,-.5 3,-9.5Z" fill="#b7aad6"/>
+      <path d="M-15,-2 2,6.5 20,-2.5 3,-11Z" fill="#9688ce" stroke="#ece8ff" stroke-width="1"/>
+      <path d="m-7,-6 17,8.5 M2,-10.5 2.5,6.3" stroke="#d9d3f4" stroke-width=".8"/>
+    </g>
+    <g id="windmill">
+      <ellipse cy="4" rx="12" ry="5" fill="#a498b8" opacity=".12"/>
+      <path d="M-2,0 0,-79 3,0Z" fill="#fefcff" stroke="#dfd6ea" stroke-width=".8"/>
+      <g transform="translate(0 -79)">
+        <g class="wind-blades" style="transform-box:view-box;transform-origin:0 0">
+          <path d="M0,0 Q-7,-30 -3,-37 L2,-5Z M0,0 Q30,3 33,10 L4,4Z M0,0 Q-22,26 -29,23 L-5,2Z" fill="#fffdfb" stroke="#ded5e8" stroke-width=".8"/>
+        </g>
+        <circle r="3.4" fill="#eeb4a9"/>
+        <circle cx="-1" cy="-1" r="1.4" fill="#ffdfd0"/>
+      </g>
+    </g>
+  </defs>
+  <ellipse cx="450" cy="432" rx="287" ry="39" fill="#d2c3e7" opacity=".23"/>
+  <g class="cloud cloud-one" transform="translate(685 82)">
+    <ellipse cy="12" rx="38" ry="8" fill="#ded3ee" opacity=".2"/>
+    <g fill="#fffdfa" opacity=".94">
+      <ellipse cx="-20" rx="17" ry="10"/>
+      <circle cx="-5" cy="-10" r="16"/>
+      <circle cx="13" cy="-7" r="13"/>
+      <ellipse cx="25" cy="1" rx="14" ry="8"/>
+    </g>
+  </g>
+  <g class="cloud cloud-two" transform="translate(267 102) scale(.66)">
+    <g fill="#fffdfa" opacity=".85">
+      <ellipse cx="-20" rx="17" ry="10"/>
+      <circle cx="-5" cy="-10" r="16"/>
+      <circle cx="13" cy="-7" r="13"/>
+      <ellipse cx="25" cy="1" rx="14" ry="8"/>
+    </g>
+  </g>
+  <g class="island" filter="url(#island-shadow)">
+    <polygon points="142,293 450,447 450,466 142,312" fill="#c8bae6"/>
+    <polygon points="758,293 450,447 450,466 758,312" fill="url(#island-edge)"/>
+    <path d="M444.63,141.68Q450,139 455.37,141.68L752.63,290.32Q758,293 752.63,295.68L455.37,444.32Q450,447 444.63,444.32L147.37,295.68Q142,293 147.37,290.32Z" fill="#d7cbe9"/>
+    <path d="M447.32,144.85Q450,143.5 452.68,144.85L487.82,162.65Q490.5,164 487.82,165.35L452.68,183.15Q450,184.5 447.32,183.15L412.18,165.35Q409.5,164 412.18,162.65Z" fill="#cfc3e0"/>
+    <path d="M447.32,141.85Q450,140.5 452.68,141.85L487.82,159.65Q490.5,161 487.82,162.35L452.68,180.15Q450,181.5 447.32,180.15L412.18,162.35Q409.5,161 412.18,159.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M403.32,166.85Q406,165.5 408.68,166.85L443.82,184.65Q446.5,186 443.82,187.35L408.68,205.15Q406,206.5 403.32,205.15L368.18,187.35Q365.5,186 368.18,184.65Z" fill="#cfc3e0"/>
+    <path d="M403.32,163.85Q406,162.5 408.68,163.85L443.82,181.65Q446.5,183 443.82,184.35L408.68,202.15Q406,203.5 403.32,202.15L368.18,184.35Q365.5,183 368.18,181.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M491.32,166.85Q494,165.5 496.68,166.85L531.82,184.65Q534.5,186 531.82,187.35L496.68,205.15Q494,206.5 491.32,205.15L456.18,187.35Q453.5,186 456.18,184.65Z" fill="#cfc3e0"/>
+    <path d="M491.32,163.85Q494,162.5 496.68,163.85L531.82,181.65Q534.5,183 531.82,184.35L496.68,202.15Q494,203.5 491.32,202.15L456.18,184.35Q453.5,183 456.18,181.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M359.32,188.85Q362,187.5 364.68,188.85L399.82,206.65Q402.5,208 399.82,209.35L364.68,227.15Q362,228.5 359.32,227.15L324.18,209.35Q321.5,208 324.18,206.65Z" fill="#cfc3e0"/>
+    <path d="M359.32,185.85Q362,184.5 364.68,185.85L399.82,203.65Q402.5,205 399.82,206.35L364.68,224.15Q362,225.5 359.32,224.15L324.18,206.35Q321.5,205 324.18,203.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M447.32,188.85Q450,187.5 452.68,188.85L487.82,206.65Q490.5,208 487.82,209.35L452.68,227.15Q450,228.5 447.32,227.15L412.18,209.35Q409.5,208 412.18,206.65Z" fill="#cfc3e0"/>
+    <path d="M447.32,185.85Q450,184.5 452.68,185.85L487.82,203.65Q490.5,205 487.82,206.35L452.68,224.15Q450,225.5 447.32,224.15L412.18,206.35Q409.5,205 412.18,203.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M535.32,188.85Q538,187.5 540.68,188.85L575.82,206.65Q578.5,208 575.82,209.35L540.68,227.15Q538,228.5 535.32,227.15L500.18,209.35Q497.5,208 500.18,206.65Z" fill="#cfc3e0"/>
+    <path d="M535.32,185.85Q538,184.5 540.68,185.85L575.82,203.65Q578.5,205 575.82,206.35L540.68,224.15Q538,225.5 535.32,224.15L500.18,206.35Q497.5,205 500.18,203.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M315.32,210.85Q318,209.5 320.68,210.85L355.82,228.65Q358.5,230 355.82,231.35L320.68,249.15Q318,250.5 315.32,249.15L280.18,231.35Q277.5,230 280.18,228.65Z" fill="#cfc3e0"/>
+    <path d="M315.32,207.85Q318,206.5 320.68,207.85L355.82,225.65Q358.5,227 355.82,228.35L320.68,246.15Q318,247.5 315.32,246.15L280.18,228.35Q277.5,227 280.18,225.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M403.32,210.85Q406,209.5 408.68,210.85L443.82,228.65Q446.5,230 443.82,231.35L408.68,249.15Q406,250.5 403.32,249.15L368.18,231.35Q365.5,230 368.18,228.65Z" fill="#cfc3e0"/>
+    <path d="M403.32,207.85Q406,206.5 408.68,207.85L443.82,225.65Q446.5,227 443.82,228.35L408.68,246.15Q406,247.5 403.32,246.15L368.18,228.35Q365.5,227 368.18,225.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M491.32,210.85Q494,209.5 496.68,210.85L531.82,228.65Q534.5,230 531.82,231.35L496.68,249.15Q494,250.5 491.32,249.15L456.18,231.35Q453.5,230 456.18,228.65Z" fill="#cfc3e0"/>
+    <path d="M491.32,207.85Q494,206.5 496.68,207.85L531.82,225.65Q534.5,227 531.82,228.35L496.68,246.15Q494,247.5 491.32,246.15L456.18,228.35Q453.5,227 456.18,225.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M579.32,210.85Q582,209.5 584.68,210.85L619.82,228.65Q622.5,230 619.82,231.35L584.68,249.15Q582,250.5 579.32,249.15L544.18,231.35Q541.5,230 544.18,228.65Z" fill="#cfc3e0"/>
+    <path d="M579.32,207.85Q582,206.5 584.68,207.85L619.82,225.65Q622.5,227 619.82,228.35L584.68,246.15Q582,247.5 579.32,246.15L544.18,228.35Q541.5,227 544.18,225.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M271.32,232.85Q274,231.5 276.68,232.85L311.82,250.65Q314.5,252 311.82,253.35L276.68,271.15Q274,272.5 271.32,271.15L236.18,253.35Q233.5,252 236.18,250.65Z" fill="#cfc3e0"/>
+    <path d="M271.32,229.85Q274,228.5 276.68,229.85L311.82,247.65Q314.5,249 311.82,250.35L276.68,268.15Q274,269.5 271.32,268.15L236.18,250.35Q233.5,249 236.18,247.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M359.32,232.85Q362,231.5 364.68,232.85L399.82,250.65Q402.5,252 399.82,253.35L364.68,271.15Q362,272.5 359.32,271.15L324.18,253.35Q321.5,252 324.18,250.65Z" fill="#cfc3e0"/>
+    <path d="M359.32,229.85Q362,228.5 364.68,229.85L399.82,247.65Q402.5,249 399.82,250.35L364.68,268.15Q362,269.5 359.32,268.15L324.18,250.35Q321.5,249 324.18,247.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M447.32,232.85Q450,231.5 452.68,232.85L487.82,250.65Q490.5,252 487.82,253.35L452.68,271.15Q450,272.5 447.32,271.15L412.18,253.35Q409.5,252 412.18,250.65Z" fill="#cfc3e0"/>
+    <path d="M447.32,229.85Q450,228.5 452.68,229.85L487.82,247.65Q490.5,249 487.82,250.35L452.68,268.15Q450,269.5 447.32,268.15L412.18,250.35Q409.5,249 412.18,247.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M535.32,232.85Q538,231.5 540.68,232.85L575.82,250.65Q578.5,252 575.82,253.35L540.68,271.15Q538,272.5 535.32,271.15L500.18,253.35Q497.5,252 500.18,250.65Z" fill="#cfc3e0"/>
+    <path d="M535.32,229.85Q538,228.5 540.68,229.85L575.82,247.65Q578.5,249 575.82,250.35L540.68,268.15Q538,269.5 535.32,268.15L500.18,250.35Q497.5,249 500.18,247.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M623.32,232.85Q626,231.5 628.68,232.85L663.82,250.65Q666.5,252 663.82,253.35L628.68,271.15Q626,272.5 623.32,271.15L588.18,253.35Q585.5,252 588.18,250.65Z" fill="#cfc3e0"/>
+    <path d="M623.32,229.85Q626,228.5 628.68,229.85L663.82,247.65Q666.5,249 663.82,250.35L628.68,268.15Q626,269.5 623.32,268.15L588.18,250.35Q585.5,249 588.18,247.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M227.32,254.85Q230,253.5 232.68,254.85L267.82,272.65Q270.5,274 267.82,275.35L232.68,293.15Q230,294.5 227.32,293.15L192.18,275.35Q189.5,274 192.18,272.65Z" fill="#cfc3e0"/>
+    <path d="M227.32,251.85Q230,250.5 232.68,251.85L267.82,269.65Q270.5,271 267.82,272.35L232.68,290.15Q230,291.5 227.32,290.15L192.18,272.35Q189.5,271 192.18,269.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M315.32,254.85Q318,253.5 320.68,254.85L355.82,272.65Q358.5,274 355.82,275.35L320.68,293.15Q318,294.5 315.32,293.15L280.18,275.35Q277.5,274 280.18,272.65Z" fill="#cfc3e0"/>
+    <path d="M315.32,251.85Q318,250.5 320.68,251.85L355.82,269.65Q358.5,271 355.82,272.35L320.68,290.15Q318,291.5 315.32,290.15L280.18,272.35Q277.5,271 280.18,269.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M403.32,254.85Q406,253.5 408.68,254.85L443.82,272.65Q446.5,274 443.82,275.35L408.68,293.15Q406,294.5 403.32,293.15L368.18,275.35Q365.5,274 368.18,272.65Z" fill="#cfc3e0"/>
+    <path d="M403.32,251.85Q406,250.5 408.68,251.85L443.82,269.65Q446.5,271 443.82,272.35L408.68,290.15Q406,291.5 403.32,290.15L368.18,272.35Q365.5,271 368.18,269.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M491.32,254.85Q494,253.5 496.68,254.85L531.82,272.65Q534.5,274 531.82,275.35L496.68,293.15Q494,294.5 491.32,293.15L456.18,275.35Q453.5,274 456.18,272.65Z" fill="#cfc3e0"/>
+    <path d="M491.32,251.85Q494,250.5 496.68,251.85L531.82,269.65Q534.5,271 531.82,272.35L496.68,290.15Q494,291.5 491.32,290.15L456.18,272.35Q453.5,271 456.18,269.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M579.32,254.85Q582,253.5 584.68,254.85L619.82,272.65Q622.5,274 619.82,275.35L584.68,293.15Q582,294.5 579.32,293.15L544.18,275.35Q541.5,274 544.18,272.65Z" fill="#cfc3e0"/>
+    <path d="M579.32,251.85Q582,250.5 584.68,251.85L619.82,269.65Q622.5,271 619.82,272.35L584.68,290.15Q582,291.5 579.32,290.15L544.18,272.35Q541.5,271 544.18,269.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M667.32,254.85Q670,253.5 672.68,254.85L707.82,272.65Q710.5,274 707.82,275.35L672.68,293.15Q670,294.5 667.32,293.15L632.18,275.35Q629.5,274 632.18,272.65Z" fill="#cfc3e0"/>
+    <path d="M667.32,251.85Q670,250.5 672.68,251.85L707.82,269.65Q710.5,271 707.82,272.35L672.68,290.15Q670,291.5 667.32,290.15L632.18,272.35Q629.5,271 632.18,269.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M183.32,276.85Q186,275.5 188.68,276.85L223.82,294.65Q226.5,296 223.82,297.35L188.68,315.15Q186,316.5 183.32,315.15L148.18,297.35Q145.5,296 148.18,294.65Z" fill="#cfc3e0"/>
+    <path d="M183.32,273.85Q186,272.5 188.68,273.85L223.82,291.65Q226.5,293 223.82,294.35L188.68,312.15Q186,313.5 183.32,312.15L148.18,294.35Q145.5,293 148.18,291.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M271.32,276.85Q274,275.5 276.68,276.85L311.82,294.65Q314.5,296 311.82,297.35L276.68,315.15Q274,316.5 271.32,315.15L236.18,297.35Q233.5,296 236.18,294.65Z" fill="#cfc3e0"/>
+    <path d="M271.32,273.85Q274,272.5 276.68,273.85L311.82,291.65Q314.5,293 311.82,294.35L276.68,312.15Q274,313.5 271.32,312.15L236.18,294.35Q233.5,293 236.18,291.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M359.32,276.85Q362,275.5 364.68,276.85L399.82,294.65Q402.5,296 399.82,297.35L364.68,315.15Q362,316.5 359.32,315.15L324.18,297.35Q321.5,296 324.18,294.65Z" fill="#cfc3e0"/>
+    <path d="M359.32,273.85Q362,272.5 364.68,273.85L399.82,291.65Q402.5,293 399.82,294.35L364.68,312.15Q362,313.5 359.32,312.15L324.18,294.35Q321.5,293 324.18,291.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M447.32,276.85Q450,275.5 452.68,276.85L487.82,294.65Q490.5,296 487.82,297.35L452.68,315.15Q450,316.5 447.32,315.15L412.18,297.35Q409.5,296 412.18,294.65Z" fill="#cfc3e0"/>
+    <path d="M447.32,273.85Q450,272.5 452.68,273.85L487.82,291.65Q490.5,293 487.82,294.35L452.68,312.15Q450,313.5 447.32,312.15L412.18,294.35Q409.5,293 412.18,291.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M535.32,276.85Q538,275.5 540.68,276.85L575.82,294.65Q578.5,296 575.82,297.35L540.68,315.15Q538,316.5 535.32,315.15L500.18,297.35Q497.5,296 500.18,294.65Z" fill="#cfc3e0"/>
+    <path d="M535.32,273.85Q538,272.5 540.68,273.85L575.82,291.65Q578.5,293 575.82,294.35L540.68,312.15Q538,313.5 535.32,312.15L500.18,294.35Q497.5,293 500.18,291.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M623.32,276.85Q626,275.5 628.68,276.85L663.82,294.65Q666.5,296 663.82,297.35L628.68,315.15Q626,316.5 623.32,315.15L588.18,297.35Q585.5,296 588.18,294.65Z" fill="#cfc3e0"/>
+    <path d="M623.32,273.85Q626,272.5 628.68,273.85L663.82,291.65Q666.5,293 663.82,294.35L628.68,312.15Q626,313.5 623.32,312.15L588.18,294.35Q585.5,293 588.18,291.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M711.32,276.85Q714,275.5 716.68,276.85L751.82,294.65Q754.5,296 751.82,297.35L716.68,315.15Q714,316.5 711.32,315.15L676.18,297.35Q673.5,296 676.18,294.65Z" fill="#cfc3e0"/>
+    <path d="M711.32,273.85Q714,272.5 716.68,273.85L751.82,291.65Q754.5,293 751.82,294.35L716.68,312.15Q714,313.5 711.32,312.15L676.18,294.35Q673.5,293 676.18,291.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M227.32,298.85Q230,297.5 232.68,298.85L267.82,316.65Q270.5,318 267.82,319.35L232.68,337.15Q230,338.5 227.32,337.15L192.18,319.35Q189.5,318 192.18,316.65Z" fill="#cfc3e0"/>
+    <path d="M227.32,295.85Q230,294.5 232.68,295.85L267.82,313.65Q270.5,315 267.82,316.35L232.68,334.15Q230,335.5 227.32,334.15L192.18,316.35Q189.5,315 192.18,313.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M315.32,298.85Q318,297.5 320.68,298.85L355.82,316.65Q358.5,318 355.82,319.35L320.68,337.15Q318,338.5 315.32,337.15L280.18,319.35Q277.5,318 280.18,316.65Z" fill="#cfc3e0"/>
+    <path d="M315.32,295.85Q318,294.5 320.68,295.85L355.82,313.65Q358.5,315 355.82,316.35L320.68,334.15Q318,335.5 315.32,334.15L280.18,316.35Q277.5,315 280.18,313.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M403.32,298.85Q406,297.5 408.68,298.85L443.82,316.65Q446.5,318 443.82,319.35L408.68,337.15Q406,338.5 403.32,337.15L368.18,319.35Q365.5,318 368.18,316.65Z" fill="#cfc3e0"/>
+    <path d="M403.32,295.85Q406,294.5 408.68,295.85L443.82,313.65Q446.5,315 443.82,316.35L408.68,334.15Q406,335.5 403.32,334.15L368.18,316.35Q365.5,315 368.18,313.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M491.32,298.85Q494,297.5 496.68,298.85L531.82,316.65Q534.5,318 531.82,319.35L496.68,337.15Q494,338.5 491.32,337.15L456.18,319.35Q453.5,318 456.18,316.65Z" fill="#cfc3e0"/>
+    <path d="M491.32,295.85Q494,294.5 496.68,295.85L531.82,313.65Q534.5,315 531.82,316.35L496.68,334.15Q494,335.5 491.32,334.15L456.18,316.35Q453.5,315 456.18,313.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M579.32,298.85Q582,297.5 584.68,298.85L619.82,316.65Q622.5,318 619.82,319.35L584.68,337.15Q582,338.5 579.32,337.15L544.18,319.35Q541.5,318 544.18,316.65Z" fill="#cfc3e0"/>
+    <path d="M579.32,295.85Q582,294.5 584.68,295.85L619.82,313.65Q622.5,315 619.82,316.35L584.68,334.15Q582,335.5 579.32,334.15L544.18,316.35Q541.5,315 544.18,313.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M667.32,298.85Q670,297.5 672.68,298.85L707.82,316.65Q710.5,318 707.82,319.35L672.68,337.15Q670,338.5 667.32,337.15L632.18,319.35Q629.5,318 632.18,316.65Z" fill="#cfc3e0"/>
+    <path d="M667.32,295.85Q670,294.5 672.68,295.85L707.82,313.65Q710.5,315 707.82,316.35L672.68,334.15Q670,335.5 667.32,334.15L632.18,316.35Q629.5,315 632.18,313.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M271.32,320.85Q274,319.5 276.68,320.85L311.82,338.65Q314.5,340 311.82,341.35L276.68,359.15Q274,360.5 271.32,359.15L236.18,341.35Q233.5,340 236.18,338.65Z" fill="#cfc3e0"/>
+    <path d="M271.32,317.85Q274,316.5 276.68,317.85L311.82,335.65Q314.5,337 311.82,338.35L276.68,356.15Q274,357.5 271.32,356.15L236.18,338.35Q233.5,337 236.18,335.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M359.32,320.85Q362,319.5 364.68,320.85L399.82,338.65Q402.5,340 399.82,341.35L364.68,359.15Q362,360.5 359.32,359.15L324.18,341.35Q321.5,340 324.18,338.65Z" fill="#cfc3e0"/>
+    <path d="M359.32,317.85Q362,316.5 364.68,317.85L399.82,335.65Q402.5,337 399.82,338.35L364.68,356.15Q362,357.5 359.32,356.15L324.18,338.35Q321.5,337 324.18,335.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M447.32,320.85Q450,319.5 452.68,320.85L487.82,338.65Q490.5,340 487.82,341.35L452.68,359.15Q450,360.5 447.32,359.15L412.18,341.35Q409.5,340 412.18,338.65Z" fill="#cfc3e0"/>
+    <path d="M447.32,317.85Q450,316.5 452.68,317.85L487.82,335.65Q490.5,337 487.82,338.35L452.68,356.15Q450,357.5 447.32,356.15L412.18,338.35Q409.5,337 412.18,335.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M535.32,320.85Q538,319.5 540.68,320.85L575.82,338.65Q578.5,340 575.82,341.35L540.68,359.15Q538,360.5 535.32,359.15L500.18,341.35Q497.5,340 500.18,338.65Z" fill="#cfc3e0"/>
+    <path d="M535.32,317.85Q538,316.5 540.68,317.85L575.82,335.65Q578.5,337 575.82,338.35L540.68,356.15Q538,357.5 535.32,356.15L500.18,338.35Q497.5,337 500.18,335.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M623.32,320.85Q626,319.5 628.68,320.85L663.82,338.65Q666.5,340 663.82,341.35L628.68,359.15Q626,360.5 623.32,359.15L588.18,341.35Q585.5,340 588.18,338.65Z" fill="#cfc3e0"/>
+    <path d="M623.32,317.85Q626,316.5 628.68,317.85L663.82,335.65Q666.5,337 663.82,338.35L628.68,356.15Q626,357.5 623.32,356.15L588.18,338.35Q585.5,337 588.18,335.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M315.32,342.85Q318,341.5 320.68,342.85L355.82,360.65Q358.5,362 355.82,363.35L320.68,381.15Q318,382.5 315.32,381.15L280.18,363.35Q277.5,362 280.18,360.65Z" fill="#cfc3e0"/>
+    <path d="M315.32,339.85Q318,338.5 320.68,339.85L355.82,357.65Q358.5,359 355.82,360.35L320.68,378.15Q318,379.5 315.32,378.15L280.18,360.35Q277.5,359 280.18,357.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M403.32,342.85Q406,341.5 408.68,342.85L443.82,360.65Q446.5,362 443.82,363.35L408.68,381.15Q406,382.5 403.32,381.15L368.18,363.35Q365.5,362 368.18,360.65Z" fill="#cfc3e0"/>
+    <path d="M403.32,339.85Q406,338.5 408.68,339.85L443.82,357.65Q446.5,359 443.82,360.35L408.68,378.15Q406,379.5 403.32,378.15L368.18,360.35Q365.5,359 368.18,357.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M491.32,342.85Q494,341.5 496.68,342.85L531.82,360.65Q534.5,362 531.82,363.35L496.68,381.15Q494,382.5 491.32,381.15L456.18,363.35Q453.5,362 456.18,360.65Z" fill="#cfc3e0"/>
+    <path d="M491.32,339.85Q494,338.5 496.68,339.85L531.82,357.65Q534.5,359 531.82,360.35L496.68,378.15Q494,379.5 491.32,378.15L456.18,360.35Q453.5,359 456.18,357.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M579.32,342.85Q582,341.5 584.68,342.85L619.82,360.65Q622.5,362 619.82,363.35L584.68,381.15Q582,382.5 579.32,381.15L544.18,363.35Q541.5,362 544.18,360.65Z" fill="#cfc3e0"/>
+    <path d="M579.32,339.85Q582,338.5 584.68,339.85L619.82,357.65Q622.5,359 619.82,360.35L584.68,378.15Q582,379.5 579.32,378.15L544.18,360.35Q541.5,359 544.18,357.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M359.32,364.85Q362,363.5 364.68,364.85L399.82,382.65Q402.5,384 399.82,385.35L364.68,403.15Q362,404.5 359.32,403.15L324.18,385.35Q321.5,384 324.18,382.65Z" fill="#cfc3e0"/>
+    <path d="M359.32,361.85Q362,360.5 364.68,361.85L399.82,379.65Q402.5,381 399.82,382.35L364.68,400.15Q362,401.5 359.32,400.15L324.18,382.35Q321.5,381 324.18,379.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M447.32,364.85Q450,363.5 452.68,364.85L487.82,382.65Q490.5,384 487.82,385.35L452.68,403.15Q450,404.5 447.32,403.15L412.18,385.35Q409.5,384 412.18,382.65Z" fill="#cfc3e0"/>
+    <path d="M447.32,361.85Q450,360.5 452.68,361.85L487.82,379.65Q490.5,381 487.82,382.35L452.68,400.15Q450,401.5 447.32,400.15L412.18,382.35Q409.5,381 412.18,379.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M535.32,364.85Q538,363.5 540.68,364.85L575.82,382.65Q578.5,384 575.82,385.35L540.68,403.15Q538,404.5 535.32,403.15L500.18,385.35Q497.5,384 500.18,382.65Z" fill="#cfc3e0"/>
+    <path d="M535.32,361.85Q538,360.5 540.68,361.85L575.82,379.65Q578.5,381 575.82,382.35L540.68,400.15Q538,401.5 535.32,400.15L500.18,382.35Q497.5,381 500.18,379.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M403.32,386.85Q406,385.5 408.68,386.85L443.82,404.65Q446.5,406 443.82,407.35L408.68,425.15Q406,426.5 403.32,425.15L368.18,407.35Q365.5,406 368.18,404.65Z" fill="#cfc3e0"/>
+    <path d="M403.32,383.85Q406,382.5 408.68,383.85L443.82,401.65Q446.5,403 443.82,404.35L408.68,422.15Q406,423.5 403.32,422.15L368.18,404.35Q365.5,403 368.18,401.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M491.32,386.85Q494,385.5 496.68,386.85L531.82,404.65Q534.5,406 531.82,407.35L496.68,425.15Q494,426.5 491.32,425.15L456.18,407.35Q453.5,406 456.18,404.65Z" fill="#cfc3e0"/>
+    <path d="M491.32,383.85Q494,382.5 496.68,383.85L531.82,401.65Q534.5,403 531.82,404.35L496.68,422.15Q494,423.5 491.32,422.15L456.18,404.35Q453.5,403 456.18,401.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <path d="M447.32,408.85Q450,407.5 452.68,408.85L487.82,426.65Q490.5,428 487.82,429.35L452.68,447.15Q450,448.5 447.32,447.15L412.18,429.35Q409.5,428 412.18,426.65Z" fill="#cfc3e0"/>
+    <path d="M447.32,405.85Q450,404.5 452.68,405.85L487.82,423.65Q490.5,425 487.82,426.35L452.68,444.15Q450,445.5 447.32,444.15L412.18,426.35Q409.5,425 412.18,423.65Z" fill="url(#tile-light)" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+  </g>
+  <path d="M252,314 L450,413 L714,281" fill="none" stroke="#cbbdde" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M252,314 L450,413 L714,281" fill="none" stroke="#faf7fc" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M252,314 L450,413 L714,281" fill="none" stroke="#c7b6dc" stroke-width="1" stroke-dasharray="4 9"/>
+  <path class="flow-track" d="M318,286 L450,352 L604,275" fill="none" stroke="#b4e8d7" stroke-width="6" stroke-linecap="round"/>
+  <path class="flow-light" d="M318,286 L450,352 L604,275" fill="none" stroke="#f4fff9" stroke-width="2" stroke-dasharray="6 13"/>
+  <circle class="data-packet packet-one" r="4" fill="#6cc6a6"/>
+  <circle class="data-packet packet-two" r="3" fill="#a18bd5"/>
+  <use href="#windmill" x="450" y="165.4"/>
+  <use href="#little-tree" x="395" y="190.7"/>
+  <use href="#little-tree" x="527" y="197.3"/>
+  <g filter="url(#building-shadow)">
+    <polygon points="419.2,135.4 456.6,154.1 456.6,217.1 419.2,198.4" fill="url(#face-light)"/>
+    <polygon points="494,135.4 456.6,154.1 456.6,217.1 494,198.4" fill="url(#face-lilac)"/>
+    <path d="M453.47,118.27Q456.6,116.7 459.73,118.27L490.87,133.83Q494,135.4 490.87,136.97L459.73,152.53Q456.6,154.1 453.47,152.53L422.33,136.97Q419.2,135.4 422.33,133.83Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M419.2,135.4 L456.6,154.1 L494,135.4" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M456.6,155.1 V217.1" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M424.38,188.84 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M436.85,195.07 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M449.31,201.31 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M484.22,191.14 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M471.75,197.37 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M459.29,203.61 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M424.38,174.84 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M436.85,181.07 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M449.31,187.31 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M484.22,177.14 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M471.75,183.37 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M459.29,189.61 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M424.38,160.84 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M436.85,167.07 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M449.31,173.31 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M484.22,163.14 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M471.75,169.37 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M459.29,175.61 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M454.81,123.63Q456.6,122.74 458.39,123.63L478.13,133.51Q479.92,134.4 478.13,135.29L458.39,145.17Q456.6,146.06 454.81,145.17L435.07,135.29Q433.28,134.4 435.07,133.51Z" fill="#b9e9cf"/>
+    <ellipse cx="456.6" cy="132.4" rx="6" ry="3" fill="#89c6ab"/>
+    <circle cx="456.6" cy="128.4" r="5" fill="#c9f4da"/>
+  </g>
+  <use href="#little-tree" x="390.6" y="206.1"/>
+  <g filter="url(#building-shadow)">
+    <polygon points="355.4,151.1 384,165.4 384,231.4 355.4,217.1" fill="url(#face-light)"/>
+    <polygon points="412.6,151.1 384,165.4 384,231.4 412.6,217.1" fill="url(#face-lilac)"/>
+    <path d="M380.87,138.37Q384,136.8 387.13,138.37L409.47,149.53Q412.6,151.1 409.47,152.67L387.13,163.83Q384,165.4 380.87,163.83L358.53,152.67Q355.4,151.1 358.53,149.53Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M355.4,151.1 L384,165.4 L412.6,151.1" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M384,166.4 V231.4" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M358.82,206.66 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M368.35,211.43 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M377.89,216.19 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M404.58,208.96 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M395.05,213.73 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M385.51,218.49 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M358.82,192.66 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M368.35,197.43 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M377.89,202.19 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M404.58,194.96 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M395.05,199.73 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M385.51,204.49 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M358.82,178.66 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M368.35,183.43 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M377.89,188.19 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M404.58,180.96 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M395.05,185.73 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M385.51,190.49 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <g transform="translate(0 -66)">
+      <polygon points="373.99,211.38 384,216.39 384,221.39 373.99,216.38" fill="#e2dbea"/>
+      <polygon points="394.01,211.38 384,216.39 384,221.39 394.01,216.38" fill="#cfc3e2"/>
+      <path d="M381.5,207.63Q384,206.38 386.5,207.63L391.51,210.13Q394.01,211.38 391.51,212.64L386.5,215.14Q384,216.39 381.5,215.14L376.49,212.64Q373.99,211.38 376.49,210.13Z" fill="#f4f0fa" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+      <path d="M373.99,211.38 L384,216.39 L394.01,211.38" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+      <path d="M384,217.39 V221.39" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    </g>
+  </g>
+  <use href="#windmill" x="335.6" y="218.2"/>
+  <g filter="url(#building-shadow)">
+    <polygon points="525.68,176.16 555.6,191.12 555.6,237.12 525.68,222.16" fill="url(#face-light)"/>
+    <polygon points="585.52,176.16 555.6,191.12 555.6,237.12 585.52,222.16" fill="url(#face-lilac)"/>
+    <path d="M552.47,162.77Q555.6,161.2 558.73,162.77L582.39,174.59Q585.52,176.16 582.39,177.73L558.73,189.55Q555.6,191.12 552.47,189.55L528.81,177.73Q525.68,176.16 528.81,174.59Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M525.68,176.16 L555.6,191.12 L585.52,176.16" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M555.6,192.12 V237.12" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M529.36,211.85 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M539.34,216.84 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M549.31,221.83 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M577.24,214.15 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M567.26,219.14 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M557.29,224.13 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M529.36,197.85 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M539.34,202.84 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M549.31,207.83 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M577.24,200.15 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M567.26,205.14 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M557.29,210.13 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <g transform="translate(0 -46)">
+      <polygon points="545.13,216.41 555.6,221.65 555.6,226.65 545.13,221.41" fill="#e2dbea"/>
+      <polygon points="566.07,216.41 555.6,221.65 555.6,226.65 566.07,221.41" fill="#cfc3e2"/>
+      <path d="M552.98,212.48Q555.6,211.18 558.22,212.48L563.45,215.1Q566.07,216.41 563.45,217.72L558.22,220.34Q555.6,221.65 552.98,220.34L547.75,217.72Q545.13,216.41 547.75,215.1Z" fill="#f4f0fa" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+      <path d="M545.13,216.41 L555.6,221.65 L566.07,216.41" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+      <path d="M555.6,222.65 V226.65" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    </g>
+  </g>
+  <use href="#pine-tree" x="276.2" y="245.7"/>
+  <g filter="url(#building-shadow)">
+    <polygon points="544.6,175.9 582,194.6 582,277.6 544.6,258.9" fill="url(#face-light)"/>
+    <polygon points="619.4,175.9 582,194.6 582,277.6 619.4,258.9" fill="url(#face-lilac)"/>
+    <path d="M578.87,158.77Q582,157.2 585.13,158.77L616.27,174.33Q619.4,175.9 616.27,177.47L585.13,193.03Q582,194.6 578.87,193.03L547.73,177.47Q544.6,175.9 547.73,174.33Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M544.6,175.9 L582,194.6 L619.4,175.9" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M582,195.6 V277.6" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M549.78,249.34 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M562.25,255.57 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M574.71,261.81 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M609.62,251.64 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M597.15,257.87 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M584.69,264.11 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M549.78,235.34 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M562.25,241.57 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M574.71,247.81 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M609.62,237.64 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M597.15,243.87 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M584.69,250.11 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M549.78,221.34 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M562.25,227.57 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M574.71,233.81 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M609.62,223.64 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M597.15,229.87 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M584.69,236.11 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M549.78,207.34 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M562.25,213.57 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M574.71,219.81 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M609.62,209.64 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M597.15,215.87 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M584.69,222.11 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M549.78,193.34 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M562.25,199.57 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M574.71,205.81 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M609.62,195.64 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M597.15,201.87 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M584.69,208.11 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M580.21,164.13Q582,163.24 583.79,164.13L603.53,174.01Q605.32,174.9 603.53,175.79L583.79,185.67Q582,186.56 580.21,185.67L560.47,175.79Q558.68,174.9 560.47,174.01Z" fill="#b9e9cf"/>
+    <ellipse cx="582" cy="172.9" rx="6" ry="3" fill="#89c6ab"/>
+    <circle cx="582" cy="168.9" r="5" fill="#c9f4da"/>
+  </g>
+  <g class="source-building" filter="url(#building-shadow)">
+    <polygon points="289.4,245.5 344.4,273 344.4,282 289.4,254.5" fill="url(#face-light)"/>
+    <polygon points="392.8,248.8 344.4,273 344.4,282 392.8,257.8" fill="url(#face-lilac)"/>
+    <path d="M334.67,222.87Q337.8,221.3 340.93,222.87L389.67,247.23Q392.8,248.8 389.67,250.37L347.53,271.43Q344.4,273 341.27,271.43L292.53,247.07Q289.4,245.5 292.53,243.93Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M289.4,245.5 L344.4,273 L392.8,248.8" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M344.4,274 V282" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <g filter="url(#building-shadow)">
+      <polygon points="301.28,206.16 343.08,227.06 343.08,276.06 301.28,255.16" fill="url(#face-light)"/>
+      <polygon points="380.48,208.36 343.08,227.06 343.08,276.06 380.48,257.36" fill="url(#face-lilac)"/>
+      <path d="M335.55,189.03Q338.68,187.46 341.81,189.03L377.35,206.79Q380.48,208.36 377.35,209.93L346.21,225.49Q343.08,227.06 339.95,225.49L304.41,207.73Q301.28,206.16 304.41,204.59Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+      <path d="M301.28,206.16 L343.08,227.06 L380.48,208.36" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+      <path d="M343.08,228.06 V276.06" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+      <path d="M305.25,245 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M315.7,250.22 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M326.15,255.44 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M336.6,260.67 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M370.7,250.1 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+      <path d="M358.23,256.33 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+      <path d="M345.77,262.57 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+      <path d="M305.25,231 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M315.7,236.22 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M326.15,241.44 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M336.6,246.67 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+      <path d="M370.7,236.1 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+      <path d="M358.23,242.33 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+      <path d="M345.77,248.57 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+      <g transform="translate(0 -49)">
+        <polygon points="326.91,249.88 341.54,257.2 341.54,262.2 326.91,254.88" fill="#e2dbea"/>
+        <polygon points="354.63,250.66 341.54,257.2 341.54,262.2 354.63,255.66" fill="#cfc3e2"/>
+        <path d="M336.87,244.91Q340,243.34 343.13,244.91L351.5,249.09Q354.63,250.66 351.5,252.22L344.67,255.63Q341.54,257.2 338.41,255.63L330.04,251.45Q326.91,249.88 330.04,248.32Z" fill="#f4f0fa" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+        <path d="M326.91,249.88 L341.54,257.2 L354.63,250.66" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+        <path d="M341.54,258.2 V262.2" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+      </g>
+    </g>
+    <path d="M325.76,205.48 l16,-8 16,8 -16,8Z" fill="#b5a1db"/>
+    <path d="M325.76,205.48 v7 l16,8 v-7Z" fill="#a18aca"/>
+    <path d="M357.76,205.48 v7 l-16,8 v-7Z" fill="#927bbb"/>
+    <path d="M334.76,201.48 l15,8 M342.76,209.48 v7" stroke="#eee4fc" stroke-width="2"/>
+  </g>
+  <use href="#little-tree" x="214.6" y="280.9"/>
+  <use href="#solar-panel" x="278.4" y="282"/>
+  <use href="#windmill" x="676.6" y="283.1"/>
+  <g class="npu-building">
+    <polygon points="379.6,281 450,316.2 450,328.2 379.6,293" fill="url(#face-light)"/>
+    <polygon points="520.4,281 450,316.2 450,328.2 520.4,293" fill="url(#face-lilac)"/>
+    <path d="M446.87,247.37Q450,245.8 453.13,247.37L517.27,279.43Q520.4,281 517.27,282.57L453.13,314.63Q450,316.2 446.87,314.63L382.73,282.57Q379.6,281 382.73,279.43Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M379.6,281 L450,316.2 L520.4,281" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M450,317.2 V328.2" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <ellipse cx="450" cy="293" rx="85" ry="42" fill="url(#mint-glow)"/>
+    <ellipse class="energy-aura" cx="450" cy="284" rx="61" ry="28" fill="#aaf0d8" opacity=".45" filter="url(#energy-glow)"/>
+    <path d="M400,278 V286 a50,25 0 0 0 100,0 v-8Z" fill="url(#mint-side)"/>
+    <ellipse cx="450" cy="278" rx="50" ry="25" fill="#dcf9eb"/>
+    <ellipse cx="450" cy="278" rx="42" ry="21" fill="#a2dcca"/>
+    <path d="M411,132 a39,20 0 0 1 78,0 V270 a39,20 0 0 1 -78,0Z" fill="url(#tower-side)"/>
+    <path d="M411,144 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,156 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,168 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,180 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,192 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,204 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,216 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,228 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,240 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,252 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M411,264 a39,20 0 0 0 78,0" fill="none" stroke="#8068b6" stroke-opacity=".4" stroke-width="5"/>
+    <path d="M417,139 V264" fill="none" stroke="#d9caef" stroke-width="3" stroke-opacity=".24"/>
+    <ellipse cx="450" cy="269" rx="39" ry="20" fill="none" stroke="#bff7df" stroke-width="6"/>
+    <ellipse cx="450" cy="207" rx="42" ry="21" fill="none" stroke="#bff6df" stroke-width="5"/>
+    <ellipse class="energy-ring" cx="450" cy="207" rx="45" ry="23" fill="none" stroke="#9eeed3" stroke-width="6" opacity=".3" filter="url(#energy-glow)"/>
+    <ellipse cx="450" cy="132" rx="39" ry="20" fill="#d4f7e7"/>
+    <ellipse cx="450" cy="130" rx="30" ry="15" fill="#ecfff4"/>
+    <path d="m438,130 12,-6 12,6 -12,6Z" fill="#a1d9c4"/>
+    <path class="tower-beam" d="M450,112 V58" stroke="#d7ffec" stroke-width="6" stroke-linecap="round"/>
+    <circle class="tower-spark" cx="450" cy="58" r="4" fill="#c0f4de"/>
+  </g>
+  <use href="#solar-panel" x="252" y="295.2"/>
+  <use href="#solar-panel" x="309.2" y="297.4"/>
+  <use href="#little-tree" x="639.2" y="299.6"/>
+  <use href="#little-tree" x="227.8" y="302.9"/>
+  <use href="#solar-panel" x="282.8" y="310.6"/>
+  <g class="output-building" filter="url(#building-shadow)">
+    <polygon points="509.4,299.5 568.8,329.2 568.8,339.2 509.4,309.5" fill="url(#face-light)"/>
+    <polygon points="621.6,302.8 568.8,329.2 568.8,339.2 621.6,312.8" fill="url(#face-lilac)"/>
+    <path d="M559.07,274.67Q562.2,273.1 565.33,274.67L618.47,301.23Q621.6,302.8 618.47,304.37L571.93,327.63Q568.8,329.2 565.67,327.63L512.53,301.07Q509.4,299.5 512.53,297.93Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M509.4,299.5 L568.8,329.2 L621.6,302.8" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M568.8,330.2 V339.2" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M538,216 a35,18 0 0 1 70,0 V305 a35,18 0 0 1 -70,0Z" fill="url(#output-side)"/>
+    <path d="M538,231 a35,18 0 0 0 70,0" fill="none" stroke="#cfc3e3" stroke-width="4" opacity=".8"/>
+    <path d="M538,249 a35,18 0 0 0 70,0" fill="none" stroke="#cfc3e3" stroke-width="4" opacity=".8"/>
+    <path d="M538,267 a35,18 0 0 0 70,0" fill="none" stroke="#cfc3e3" stroke-width="4" opacity=".8"/>
+    <path d="M538,285 a35,18 0 0 0 70,0" fill="none" stroke="#cfc3e3" stroke-width="4" opacity=".8"/>
+    <path d="M546,231 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M546,249 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M546,267 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M546,285 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M556,234 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M556,252 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M556,270 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M556,288 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M566,236 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M566,254 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M566,272 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M566,290 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M579,236 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M579,254 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M579,272 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M579,290 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M591,234 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M591,252 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M591,270 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M591,288 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M601,231 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M601,249 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M601,267 v7" stroke="#fff4cf" stroke-width="3"/>
+    <path d="M601,285 v7" stroke="#fff4cf" stroke-width="3"/>
+    <ellipse cx="573" cy="216" rx="35" ry="18" fill="#fcf9fb"/>
+    <ellipse cx="573" cy="215" rx="24" ry="12" fill="#b4a2dc"/>
+    <ellipse cx="573" cy="214" rx="19" ry="9" fill="none" stroke="#e8ddfa" stroke-width="1.3"/>
+    <path d="m568,208 8,-4 5,3 v10 l-8,4 -5,-3Z" fill="#f9f3ff"/>
+    <path d="m571,210 6,-3 m-6,7 6,-3" fill="none" stroke="#ac97cf" stroke-width="1.1"/>
+  </g>
+  <g filter="url(#building-shadow)">
+    <polygon points="318,287 346.6,301.3 346.6,329.3 318,315" fill="url(#face-light)"/>
+    <polygon points="377.4,285.9 346.6,301.3 346.6,329.3 377.4,313.9" fill="url(#face-lilac)"/>
+    <path d="M345.67,273.17Q348.8,271.6 351.93,273.17L374.27,284.33Q377.4,285.9 374.27,287.47L349.73,299.73Q346.6,301.3 343.47,299.73L321.13,288.57Q318,287 321.13,285.43Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M318,287 L346.6,301.3 L377.4,285.9" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M346.6,302.3 V329.3" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M321.42,304.56 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M330.95,309.33 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M340.49,314.09 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M368.94,305.98 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M358.67,311.11 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M348.41,316.25 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M347.01,278.53Q348.8,277.64 350.59,278.53L361.53,284.01Q363.32,284.9 361.53,285.79L348.39,292.37Q346.6,293.26 344.81,292.37L333.87,286.89Q332.08,286 333.87,285.11Z" fill="#b9e9cf"/>
+    <ellipse cx="347.7" cy="283.45" rx="6" ry="3" fill="#89c6ab"/>
+    <circle cx="347.7" cy="279.45" r="5" fill="#c9f4da"/>
+  </g>
+  <use href="#solar-panel" x="513.8" y="346.9"/>
+  <g filter="url(#building-shadow)">
+    <polygon points="395,311.9 430.2,329.5 430.2,364.5 395,346.9" fill="url(#face-light)"/>
+    <polygon points="465.4,311.9 430.2,329.5 430.2,364.5 465.4,346.9" fill="url(#face-lilac)"/>
+    <path d="M427.07,295.87Q430.2,294.3 433.33,295.87L462.27,310.33Q465.4,311.9 462.27,313.47L433.33,327.93Q430.2,329.5 427.07,327.93L398.13,313.47Q395,311.9 398.13,310.33Z" fill="url(#roof-cream)" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M395,311.9 L430.2,329.5 L465.4,311.9" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+    <path d="M430.2,330.5 V364.5" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M399.74,337.12 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M411.47,342.99 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M423.21,348.85 l4.6,2.3 v6 l-4.6,-2.3Z" fill="#fff6d9" opacity=".92"/>
+    <path d="M456.06,339.42 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M444.33,345.29 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <path d="M432.59,351.15 l4.6,-2.3 v6 l-4.6,2.3Z" fill="#eae5fa" opacity=".85"/>
+    <g transform="translate(0 -35)">
+      <polygon points="417.88,341.02 430.2,347.18 430.2,352.18 417.88,346.02" fill="#e2dbea"/>
+      <polygon points="442.52,341.02 430.2,347.18 430.2,352.18 442.52,346.02" fill="#cfc3e2"/>
+      <path d="M427.12,336.4Q430.2,334.86 433.28,336.4L439.44,339.48Q442.52,341.02 439.44,342.56L433.28,345.64Q430.2,347.18 427.12,345.64L420.96,342.56Q417.88,341.02 420.96,339.48Z" fill="#f4f0fa" stroke="#ffffff" stroke-opacity=".65" stroke-width="1"/>
+      <path d="M417.88,341.02 L430.2,347.18 L442.52,341.02" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+      <path d="M430.2,348.18 V352.18" stroke="#b8a7d6" stroke-opacity=".3" stroke-width="1"/>
+    </g>
+  </g>
+  <use href="#pine-tree" x="296" y="348"/>
+  <use href="#pine-tree" x="564.4" y="354.6"/>
+  <use href="#solar-panel" x="538" y="359"/>
+  <use href="#little-tree" x="518.2" y="384.3"/>
+  <use href="#pine-tree" x="456.6" y="395.3"/>
+  <use href="#little-tree" x="430.2" y="404.1"/>
+  <g class="city-car">
+    <ellipse cy="6" rx="12" ry="4" fill="#9c86a9" opacity=".15"/>
+    <path d="M-10,-3 l10,-5 12,6 -11,5Z" fill="#f3c4b4"/>
+    <path d="M-10,-3 v5 l11,5 V3Z" fill="#deb0a2"/>
+    <path d="M1,3 l11,-5 v5 L1,8Z" fill="#c69391"/>
+    <path d="M-3,-5 l4,-2 6,3 -4,2Z" fill="#fff2de"/>
+    <circle cx="-5" cy="4" r="2" fill="#a58fa6"/>
+    <circle cx="7" cy="5" r="2" fill="#a58fa6"/>
+  </g>
+  <g class="scene-pin" transform="translate(307 186)">
+    <path d="M0,26 V14" stroke="#b9a7d5" stroke-width="1.2"/>
+    <rect x="-38" y="-8" width="76" height="24" rx="12" fill="#fffdfb" stroke="#e5dced"/>
+    <text x="0" y="8" text-anchor="middle">MODEL</text>
+  </g>
+  <g class="scene-pin" transform="translate(450 85)">
+    <path d="M0,26 V14" stroke="#a5d8c9" stroke-width="1.2"/>
+    <rect x="-32" y="-8" width="64" height="24" rx="12" fill="#f1fff6" stroke="#d0eade"/>
+    <text x="0" y="8" text-anchor="middle" fill="#659780">NPU</text>
+  </g>
+  <g class="scene-pin" transform="translate(608 174)">
+    <path d="M0,26 V14" stroke="#b9a7d5" stroke-width="1.2"/>
+    <rect x="-38" y="-8" width="76" height="24" rx="12" fill="#fffdfb" stroke="#e5dced"/>
+    <text x="0" y="8" text-anchor="middle">.rkllm</text>
+  </g>
+</svg></div>
+            <div class="scene-stations" aria-hidden="true"><span><i>01</i> 模型仓库</span><span><i>02</i> NPU 工坊</span><span><i>03</i> 产物驿站</span></div>
+            <div class="scene-footer"><p class="scene-message"><span class="scene-indicator"></span><span id="scene-message">小工坊已就位，等待模型入场。</span></p><div class="scene-specs"><span id="scene-platform">RK3588</span><span id="scene-quantization">W8A8</span><span id="scene-cores">3 核心</span></div></div>
+          </figure>
 
-        <div class="form-actions">
-          <button class="button button-primary" id="start-conversion" type="submit"><span>开始转换</span><span class="button-arrow">→</span></button>
-          <button class="button button-stop" id="stop-conversion" type="button">停止</button>
-        </div>
-        <p class="form-error" id="form-error" role="alert" hidden></p>
-      </form>
+          <section class="console-panel panel" id="console" aria-labelledby="console-title"><div class="console-heading"><div class="console-title"><span class="terminal-mark">&gt;_</span><h2 id="console-title">运行手记</h2><span class="console-en">LIVE LOG</span></div><div class="status status-idle" id="status" role="status"><span class="status-dot"></span><span id="status-text">空闲</span></div></div><div class="console-toolbar"><span><span class="console-lights"><i></i><i></i><i></i></span>conversion.log</span><button class="text-button" id="copy-log" type="button"><svg class="icon " aria-hidden="true"><use href="#i-copy"/></svg><span>复制日志</span></button></div><pre class="log-view" id="log-view" tabindex="0" aria-label="转换日志"><span class="log-placeholder">开始转换后，实时日志会显示在这里。
 
-      <aside class="activity-panel">
-        <div class="activity-heading">
-          <div><p class="eyebrow">实时反馈</p><h2>任务进度</h2></div>
-          <div class="status status-idle" id="status"><span class="status-dot"></span><span id="status-text">空闲</span></div>
+&gt; 等待一场小小的模型迁徙…</span></pre><div class="output-box" id="output-box" hidden><span class="output-title"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg> 已生成文件</span><button class="output-link" id="open-output" type="button">打开目录 ↗</button><code id="output-path-display"></code></div></section>
+
+          <details class="environment-section panel" id="environment"><summary><span class="environment-title"><svg class="icon " aria-hidden="true"><use href="#i-chip"/></svg> 环境与工具包</span><span class="environment-caption">LLM + VISION</span><svg class="icon " aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="environment-content"><div class="environment-toolbar"><span>两套独立环境，各司其职。</span><button class="text-button" id="refresh-environment" type="button">重新检查</button></div><pre class="environment-view" id="environment-view">点击“检查环境”，查看语言与视觉转换环境。</pre></div></details>
         </div>
-        <div class="panel-toolbar">
-          <span>任务日志</span>
-          <button class="text-button" id="copy-log" type="button">复制</button>
-        </div>
-        <pre class="log-view" id="log-view"><span class="log-placeholder">开始转换后，实时日志会显示在这里。</span></pre>
-        <div class="output-box" id="output-box" hidden>
-          <span>已生成文件</span>
-          <button class="output-link" id="open-output" type="button">打开目录 ↗</button>
-          <code id="output-path-display"></code>
-        </div>
-        <div class="environment-section">
-          <div class="panel-toolbar">
-            <span>环境信息</span>
-            <button class="text-button" id="refresh-environment" type="button">检查环境</button>
-          </div>
-          <pre class="environment-view" id="environment-view"><span class="log-placeholder">点击“检查环境”查看两套运行环境。</span></pre>
-        </div>
-      </aside>
+      </div>
     </main>
-
-    <footer class="app-footer">RKLLM 工作台 · 本地运行 · <span id="footer-platform">Linux</span></footer>
+    <footer class="app-footer"><span>模型工坊 <span class="footer-dot">·</span> 为小小芯片，准备大大世界。</span><span id="platform-caption">本地模型转换</span><span class="footer-system"><span class="footer-dot"></span><span id="footer-platform">Linux</span></span></footer>
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script src="/app.js"></script>

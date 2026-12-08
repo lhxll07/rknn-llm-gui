@@ -47,6 +47,16 @@ function setStatus(value, statusCode = "") {
           ? "status-running"
           : "status-idle";
   status.className = `status ${className}`;
+  $("city-scene").dataset.status = statusCode || "idle";
+  const messages = {
+    idle: "小工坊已就位，等待模型入场。",
+    running: "芯片工坊开工了，模型正在轻装出发。",
+    stopping: "正在停止转换，请稍候。",
+    completed: "模型已抵达，去看看新鲜出炉的产物吧。",
+    failed: "旅程暂时受阻，运行手记里有更多线索。",
+    cancelled: "工坊已停下，准备好就能重新出发。",
+  };
+  $("scene-message").textContent = messages[statusCode] || value;
 }
 
 function appendLog(text) {
@@ -77,6 +87,9 @@ function updatePreset() {
   }
   state.presetContext = preset.max_context;
   $("preset-summary").textContent = `${platform}  ·  ${quantization}  ·  ${preset.num_npu_core} 个 NPU 核心  ·  优化等级 ${optimized}`;
+  $("scene-platform").textContent = platform;
+  $("scene-quantization").textContent = quantization;
+  $("scene-cores").textContent = `${preset.num_npu_core} 核心`;
 }
 
 function updatePlatformPreset() {
@@ -107,10 +120,17 @@ function populateConfig(config) {
   $("platform-caption").textContent = `本地模型转换 · ${config.platform}`;
 }
 
+function conversionMode() {
+  return $("conversion-mode").querySelector("input:checked").value;
+}
+
 function toggleVision() {
-  const vision = $("conversion-mode").value === "视觉模型";
+  const vision = conversionMode() === "视觉模型";
   $("vision-fields").hidden = !vision;
   $("calibration-field").hidden = vision;
+  $("scene-title").textContent = vision
+    ? "给模型一双眼睛，带它看小小世界。"
+    : "每个大模型，都有一个小小目的地。";
   if (vision) applyVisionModel();
 }
 
@@ -131,7 +151,7 @@ function collectForm() {
     device: $("device").value,
     dtype: $("dtype").value,
     max_context: $("max-context").value,
-    conversion_mode: $("conversion-mode").value,
+    conversion_mode: conversionMode(),
     vision_model: $("vision-model").value,
     vision_onnx_path: $("vision-onnx").value,
     vision_rknn_path: $("vision-rknn").value,
@@ -246,9 +266,11 @@ async function stopConversion() {
 async function checkEnvironment(button = $("check-environment")) {
   button.disabled = true;
   button.classList.add("loading");
+  $("environment").open = true;
   try {
     const result = await request("/api/environment", { method: "POST", body: "{}" });
     $("environment-view").textContent = result.text;
+    $("environment").scrollIntoView({ block: "nearest" });
     showToast("环境检查完成", "success");
   } catch (error) {
     showToast(error.message, "error");
@@ -307,9 +329,28 @@ async function chooseOutputDirectory() {
   }
 }
 
+function setSceneMotion(paused) {
+  $("city-scene").dataset.motion = paused ? "paused" : "playing";
+  const button = $("toggle-animation");
+  const label = paused ? "播放场景动画" : "暂停场景动画";
+  button.setAttribute("aria-pressed", String(paused));
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.querySelector("use").setAttribute("href", paused ? "#i-play" : "#i-pause");
+}
+
 async function init() {
+  updateControls("idle");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setSceneMotion(reducedMotion);
+  $("toggle-animation").disabled = reducedMotion;
+  if (reducedMotion) $("toggle-animation").title = "已遵循系统的减少动态效果设置";
+  $("toggle-animation").addEventListener("click", () => {
+    setSceneMotion($("city-scene").dataset.motion !== "paused");
+  });
   try {
     populateConfig(await request("/api/config"));
+    toggleVision();
     const job = await refreshJob({ notify: false });
     if (job && ["running", "stopping"].includes(job.status_code)) startPolling();
   } catch (error) {
@@ -341,7 +382,6 @@ async function init() {
   $("select-model-folder").addEventListener("click", chooseModelDirectory);
   $("select-output-folder").addEventListener("click", chooseOutputDirectory);
   $("open-output").addEventListener("click", () => openFolder(state.outputDir || state.lastOutput));
-  updateControls("idle");
 }
 
 init();

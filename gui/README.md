@@ -1,6 +1,6 @@
-# RKLLM 工作台
+# 网页工作台：手动运行与开发
 
-一个基于本地 HTML 界面的 RKLLM 模型转换工具。
+普通安装、转换教程和卸载步骤见[项目首页](../README.md)。本文说明手动环境配置、模块职责与开发验证，所有命令均从仓库根目录执行。
 
 ## 当前功能
 
@@ -15,29 +15,22 @@
 模型转换由官方 `rkllm_toolkit` 完成。界面不会上传模型文件。
 视觉模式使用项目内置的多模态校准样本，并同时生成视觉 RKNN 和语言 RKLLM 文件。
 启动时自动保留最近 10 份任务配置和最近 3 个视觉转换临时目录；模型输出不会被自动删除。
+本目录不提供 GGUF 推理或独立 NPU 后端，也不依赖拆出的研究项目。
 
-## 安装
+## 模块职责
 
-### Linux 或 WSL2
+| 文件 | 职责 |
+| --- | --- |
+| `app.py` | 启动入口 |
+| `server.py` | 本地 HTTP 服务、参数校验、任务管理与日志接口 |
+| `runtime.py` | 运行平台识别、托管环境与 Python 路径选择 |
+| `worker.py` | 调用官方工具，执行文本或视觉转换流程 |
+| `index.html`、`app.js`、`style.css` | 网页界面与交互 |
+| `runs/` | 本地任务配置、转换临时目录与默认输出，不进入 Git |
 
-安装器支持 Arch Linux、Ubuntu 和其他 Linux x86_64 系统。
+## 运行环境
 
-Arch Linux 先安装 `curl`：
-
-```bash
-sudo pacman -S --needed curl
-```
-
-然后在项目根目录运行：
-
-```bash
-bash installer/install.sh
-```
-
-如果之前安装过旧版单环境安装器，建议先运行卸载脚本，再重新安装，
-这样可以同时清理旧环境和新环境。
-
-安装器会在项目专用目录中安装 micromamba，并创建两个 Python 3.10 环境：
+推荐使用安装器管理两个独立的 Python 3.10 环境：
 
 - 语言环境（LLM）：界面、RKLLM、ONNX 导出和校准数据生成
 - 视觉环境（Vision）：RKNN Toolkit2 和视觉 RKNN 转换
@@ -47,27 +40,12 @@ bash installer/install.sh
 两者不能安装在同一个环境中。视觉环境还会固定兼容版本的 setuptools，
 因为当前 RKNN Toolkit2 仍使用 `pkg_resources`。
 
-### Windows + WSL2
-
-请先安装 WSL2 和一个 Linux 发行版，然后在 PowerShell 中运行：
-
-```powershell
-.\installer\install.ps1
-```
-
-如果使用 Arch WSL：
-
-```powershell
-$env:RKLLM_WORKBENCH_WSL_DISTRO = "Arch"
-.\installer\install.ps1
-```
-
-电脑上只有一个 WSL 发行版时，安装器会自动使用它；同时安装多个发行版时，
-默认使用 Ubuntu，或通过 `RKLLM_WORKBENCH_WSL_DISTRO` 指定发行版。
+仓库内置的官方转换 wheel 面向 CPython 3.10、Linux x86_64。
+Linux x86_64 和 Windows + WSL2 可使用；ARM64 主机、原生 Windows 不在当前转换环境支持范围内。
 
 ## 手动运行
 
-如果已经准备好两个独立的 Python 环境，可以手动安装。语言环境安装：
+如果自行管理环境，先准备两个独立的 Python 3.10 环境。在语言环境中安装：
 
 ```bash
 python -m pip install -r rkllm-toolkit/packages/requirements.txt
@@ -75,7 +53,7 @@ python -m pip install --no-deps rkllm-toolkit/packages/rkllm_toolkit-1.3.1-cp310
 python -m pip install -r gui/requirements.txt
 ```
 
-视觉环境单独安装视觉依赖：
+切换到视觉环境后单独安装视觉依赖：
 
 ```bash
 python -m pip install -r gui/requirements-visual.txt \
@@ -87,29 +65,16 @@ python -m pip install -r gui/requirements-visual.txt \
 ```bash
 export RKLLM_WORKBENCH_LLM_PYTHON=/路径/llm/bin/python
 export RKLLM_WORKBENCH_VISION_PYTHON=/路径/vision/bin/python
-python gui/app.py
+"$RKLLM_WORKBENCH_LLM_PYTHON" gui/app.py
 ```
 
 然后打开 `http://127.0.0.1:7860`。
 
-## 卸载
-
-先在运行界面的终端按 `Ctrl+C` 停止程序，然后在项目根目录运行：
+## 开发验证
 
 ```bash
-bash installer/uninstall.sh
+python3 -m unittest discover -s tests -v
 ```
 
-Windows + WSL2 用户可以在 PowerShell 中运行：
-
-```powershell
-.\installer\uninstall.ps1
-```
-
-卸载会删除项目托管的 micromamba、语言环境、视觉环境和已安装依赖，
-不会删除源码、模型、转换输出或 pip 缓存，也不会影响你已有的 Conda 或 micromamba 环境。
-
-## 注意事项
-
-官方转换工具目前只提供 CPython 3.10、Linux x86_64 wheel。
-因此原生 Arch x86_64 和 Arch WSL2 可以转换；ARM Linux 主机暂不支持转换。
+测试仅需 Python 标准库，不下载模型、不安装 Toolkit、不执行真实转换。
+实际转换仍需匹配的官方工具、模型文件与校准数据；板端部署请参考 [SDK 文档导航](../doc/README.md)。

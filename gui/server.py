@@ -75,7 +75,7 @@ def _cleanup_directories(directory: Path, keep: int) -> None:
 
 def cleanup_runs() -> None:
     _cleanup_files(RUNS_DIR, "*.json", KEEP_CONFIGS)
-    visual_dir = RUNS_DIR / "visual"
+    visual_dir = RUNS_DIR / "visual-tmp"
     if visual_dir.is_dir():
         _cleanup_directories(visual_dir, KEEP_VISUAL_WORKSPACES)
 
@@ -152,6 +152,10 @@ def output_paths(config: dict) -> list[Path]:
 
 
 def validate_output_paths(paths: list[Path]) -> None:
+    temporary_dir = (RUNS_DIR / "visual-tmp").resolve()
+    if any(path == temporary_dir or temporary_dir in path.parents for path in paths):
+        raise ValueError("输出文件不能放在视觉转换临时目录内。")
+
     invalid = [
         str(path)
         for path in paths
@@ -189,8 +193,19 @@ def file_signature(path: Path) -> tuple[int, int, int] | None:
     return stat.st_ino, stat.st_size, stat.st_mtime_ns
 
 
+def _is_ready_output(path: Path) -> bool:
+    try:
+        return path.is_file() and not path.is_symlink() and path.stat().st_size > 0
+    except OSError:
+        return False
+
+
 def changed_output_paths(paths: list[Path], before: dict[str, tuple[int, int, int] | None]) -> list[Path]:
-    return [path for path in paths if path.is_file() and file_signature(path) != before.get(str(path))]
+    return [
+        path
+        for path in paths
+        if _is_ready_output(path) and file_signature(path) != before.get(str(path))
+    ]
 
 
 def make_config(data: dict) -> tuple[dict, Path]:
@@ -352,7 +367,7 @@ def start_job(data: dict) -> str:
         _job = {
             "id": uuid4().hex,
             "process": process,
-            "lines": lines,
+            "lines": [],
             "config": config,
             "config_path": str(config_path),
             "status": "转换中",
